@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slide Generator</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <h1>Slide Generator</h1>
+    </header>
+
+    <!-- Content source toggle -->
+    <div class="source-row">
+      <span class="source-label">Content source</span>
+      <div class="toggle-group">
+        <button id="btn-auto" class="toggle-btn active">Auto</button>
+        <button id="btn-manual" class="toggle-btn">Manual</button>
+      </div>
+    </div>
+
+    <!-- Content area -->
+    <div class="field">
+      <label for="content">Content</label>
+      <textarea id="content" rows="6" placeholder="Extracting page content…"></textarea>
+      <p id="content-hint" class="hint">Extracted from the current page</p>
+    </div>
+
+    <!-- Constraint / theme -->
+    <div class="field">
+      <label for="constraint">Theme / Constraint</label>
+      <input
+        id="constraint"
+        type="text"
+        placeholder='e.g. "dark theme, 2 slides" or "make it a pdf"'
+      />
+    </div>
+
+    <!-- Generate button -->
+    <button id="btn-generate" class="btn-primary">Generate</button>
+
+    <!-- Status messages -->
+    <p id="status" class="status"></p>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

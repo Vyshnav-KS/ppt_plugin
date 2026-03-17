@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  background: #1e1e2e;
+  color: #cdd6f4;
+}
+
+.container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── header ── */
+header h1 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #cba6f7;
+  letter-spacing: 0.3px;
+}
+
+/* ── source toggle ── */
+.source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.source-label {
+  font-size: 12px;
+  color: #a6adc8;
+}
+
+.toggle-group {
+  display: flex;
+  border: 1px solid #45475a;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.toggle-btn {
+  padding: 4px 14px;
+  font-size: 12px;
+  background: transparent;
+  border: none;
+  color: #a6adc8;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.toggle-btn.active {
+  background: #89b4fa;
+  color: #1e1e2e;
+  font-weight: 600;
+}
+
+.toggle-btn:not(.active):hover {
+  background: #313244;
+  color: #cdd6f4;
+}
+
+/* ── fields ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #a6adc8;
+}
+
+textarea,
+input[type="text"] {
+  background: #313244;
+  border: 1px solid #45475a;
+  border-radius: 6px;
+  color: #cdd6f4;
+  font-size: 13px;
+  font-family: inherit;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+textarea:focus,
+input[type="text"]:focus {
+  border-color: #89b4fa;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+.hint {
+  font-size: 11px;
+  color: #6c7086;
+}
+
+/* ── generate button ── */
+.btn-primary {
+  width: 100%;
+  padding: 9px;
+  background: #89b4fa;
+  color: #1e1e2e;
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #b4d0ff;
+}
+
+.btn-primary:disabled {
+  background: #45475a;
+  color: #6c7086;
+  cursor: not-allowed;
+}
+
+/* ── status ── */
+.status {
+  font-size: 12px;
+  min-height: 16px;
+  text-align: center;
+}
+
+.status.error  { color: #f38ba8; }
+.status.success { color: #a6e3a1; }
+.status.loading { color: #89b4fa; }
