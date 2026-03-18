@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit New Discovered Use Cases</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; font-size: 13px; color: #333; background: #fff; padding: 16px; }
+
+    /* Section header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-header .chevron {
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #333;
+    }
+
+    /* Use-case block */
+    .use-case-block { margin-bottom: 0; }
+
+    /* Row 1: radios | title input | primary solution */
+    .row1 {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    /* Row 2: objective | capabilities | impact | secondary solution */
+    .row2 {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr 220px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    /* Field label */
+    .field-label {
+      font-size: 12px;
+      font-weight: 400;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    .field-label .required { color: #e03e2d; }
+
+    /* Radio group */
+    .radio-group { display: flex; flex-direction: column; gap: 6px; }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    input[type="radio"] { accent-color: #1473e6; width: 14px; height: 14px; }
+
+    /* Text input */
+    .field-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: 2px solid #e03e2d;
+      border-radius: 3px;
+      font-size: 13px;
+      outline: none;
+    }
+    .field-input:focus { border-color: #1473e6; }
+
+    /* Textarea */
+    .field-textarea {
+      width: 100%;
+      height: 90px;
+      padding: 6px 8px;
+      border: 2px solid #e03e2d;
+      border-radius: 3px;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+    .field-textarea:focus { border-color: #1473e6; }
+
+    /* Select / dropdown */
+    .field-select {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #bbb;
+      border-radius: 3px;
+      font-size: 13px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555'/%3E%3C/svg%3E") no-repeat right 10px center;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+    .field-select:focus { border-color: #1473e6; }
+
+    /* Error message */
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #e03e2d;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+    .field-error .err-icon {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid #e03e2d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    /* Character counter */
+    .char-counter {
+      text-align: right;
+      font-size: 11px;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px dashed #aaa;
+      margin: 20px 0;
+    }
+
+    /* Field wrapper */
+    .field { display: flex; flex-direction: column; }
+  </style>
+</head>
+<body>
+
+  <!-- Section header -->
+  <div class="section-header">
+    <span class="chevron"></span>
+    Submit New Discovered Use Cases
+  </div>
+
+  <!-- ── Use Case Block 1 ── -->
+  <div class="use-case-block">
+
+    <!-- Row 1 -->
+    <div class="row1">
+
+      <!-- Radio group -->
+      <div class="field">
+        <div class="field-label">Do you want to add a new discovered Use Case?<span class="required">*</span></div>
+        <div class="radio-group">
+          <label><input type="radio" name="add_uc_1" value="no" /> No</label>
+          <label><input type="radio" name="add_uc_1" value="yes_include" checked /> Yes - Include in Artifact Generation</label>
+          <label><input type="radio" name="add_uc_1" value="yes_exclude" /> Yes - Do Not Include in Artifact Generation</label>
+        </div>
+      </div>
+
+      <!-- Title input -->
+      <div class="field">
+        <div class="field-label">Use Case Title/Shorthand - "Use Customer language" - 50 Char<span class="required">*</span></div>
+        <input id="usecase-title-input" type="text" class="field-input" maxlength="50" />
+        <div class="field-error"><span class="err-icon">!</span> This field is required</div>
+      </div>
+
+      <!-- Primary Solution -->
+      <div class="field">
+        <div class="field-label">Primary Solution</div>
+        <select class="field-select"><option value=""></option></select>
+      </div>
+
+    </div><!-- /row1 -->
+
+    <!-- Row 2 -->
+    <div class="row2">
+
+      <!-- Objective -->
+      <div class="field">
+        <div class="field-label">Use Case Objective - Why? - 200 Char<span class="required">*</span></div>
+        <textarea id="usecase-objective-text" class="field-textarea" maxlength="2000"></textarea>
+        <div class="field-error"><span class="err-icon">!</span> This field is required</div>
+        <div class="char-counter">0/2000</div>
+      </div>
+
+      <!-- Adobe Capabilities -->
+      <div class="field">
+        <div class="field-label">Adobe Capabilities - 500 Char<span class="required">*</span> <span title="Info" style="cursor:help;color:#555;">&#9432;</span></div>
+        <textarea id="usecase-capabilities-text" class="field-textarea" maxlength="2000"></textarea>
+        <div class="field-error"><span class="err-icon">!</span> This field is required</div>
+        <div class="char-counter">0/2000</div>
+      </div>
+
+      <!-- Measured Impact -->
+      <div class="field">
+        <div class="field-label">Measured Impact/Success Criteria - 500 Char<span class="required">*</span></div>
+        <textarea id="usecase-impact-text" class="field-textarea" maxlength="2000"></textarea>
+        <div class="field-error"><span class="err-icon">!</span> This field is required</div>
+        <div class="char-counter">0/2000</div>
+      </div>
+
+      <!-- Secondary Solution -->
+      <div class="field">
+        <div class="field-label">Secondary Solution</div>
+        <select class="field-select"><option value=""></option></select>
+      </div>
+
+    </div><!-- /row2 -->
+  </div><!-- /use-case-block 1 -->
+
+  <hr class="divider" />
+
+  <!-- ── Use Case Block 2 ── -->
+  <div class="use-case-block">
+    <div class="row1">
+      <div class="field">
+        <div class="field-label">Do you want to add a new discovered Use Case?<span class="required">*</span></div>
+        <div class="radio-group">
+          <label><input type="radio" name="add_uc_2" value="no" checked /> No</label>
+          <label><input type="radio" name="add_uc_2" value="yes_include" /> Yes - Include in Artifact Generation</label>
+          <label><input type="radio" name="add_uc_2" value="yes_exclude" /> Yes - Do Not Include in Artifact Generation</label>
+        </div>
+      </div>
+    </div>
+  </div><!-- /use-case-block 2 -->
+
+</body>
+</html>

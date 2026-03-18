@@ -1,87 +1,114 @@
-const BACKEND_URL = "http://localhost:8000/generate";
+const BACKEND_URL = "http://localhost:8000/generate-usecases";
 
-const contentEl    = document.getElementById("content");
-const constraintEl = document.getElementById("constraint");
-const btnGenerate  = document.getElementById("btn-generate");
-const btnAuto      = document.getElementById("btn-auto");
-const btnManual    = document.getElementById("btn-manual");
-const hintEl       = document.getElementById("content-hint");
-const statusEl     = document.getElementById("status");
-
-// ── source toggle ─────────────────────────────────────────────────────────────
-
-let isAutoMode = true;
-
-function setMode(auto) {
-  isAutoMode = auto;
-  btnAuto.classList.toggle("active", auto);
-  btnManual.classList.toggle("active", !auto);
-  contentEl.readOnly = auto;
-  hintEl.textContent = auto
-    ? "Extracted from the current page"
-    : "Enter content manually";
-
-  if (auto) {
-    fetchPageText();
-  } else {
-    contentEl.value = "";
-    contentEl.placeholder = "Paste or type your content here…";
-    contentEl.focus();
-  }
-}
-
-btnAuto.addEventListener("click", () => setMode(true));
-btnManual.addEventListener("click", () => setMode(false));
-
-// ── auto-extract page text ────────────────────────────────────────────────────
-
-async function fetchPageText() {
-  contentEl.value = "";
-  contentEl.placeholder = "Extracting page content…";
-
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const response = await chrome.tabs.sendMessage(tab.id, { action: "getPageText" });
-
-    if (response?.text) {
-      contentEl.value = response.text;
-      contentEl.placeholder = "";
-    } else {
-      contentEl.placeholder = "Could not extract content — switch to Manual mode.";
-    }
-  } catch {
-    contentEl.placeholder = "Could not extract content — switch to Manual mode.";
-  }
-}
+const contentEl   = document.getElementById("content");
+const remarksEl   = document.getElementById("remarks");
+const btnGenerate = document.getElementById("btn-generate");
+const statusEl    = document.getElementById("status");
+const ucListEl    = document.getElementById("uc-list");
+const ucCardsEl   = document.getElementById("uc-cards");
 
 // ── status helpers ────────────────────────────────────────────────────────────
 
 function setStatus(text, type = "") {
   statusEl.textContent = text;
-  statusEl.className = `status ${type}`;
+  statusEl.className   = `status ${type}`;
 }
 
-// ── generate + download ───────────────────────────────────────────────────────
+// ── render use case cards ─────────────────────────────────────────────────────
+
+function renderCards(useCases) {
+  ucCardsEl.innerHTML = "";
+
+  useCases.forEach((uc, i) => {
+    const li = document.createElement("li");
+    li.className = "uc-card";
+    li.setAttribute("data-index", i);
+    li.textContent = uc.title;
+    li.addEventListener("click", () => selectUseCase(uc, li));
+    ucCardsEl.appendChild(li);
+  });
+
+  ucListEl.hidden = false;
+}
+
+// ── inject selected use case into the active tab ──────────────────────────────
+
+/**
+ * Runs directly inside the page via executeScript — no content script needed.
+ * Receives useCase and selectors as serialised arguments.
+ */
+function pageInjectFn(useCase, selectors) {
+  function setFieldValue(selector, value) {
+    const el = document.querySelector(selector);
+    if (!el) return false;
+    const proto = el.tagName === "TEXTAREA"
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
+    el.dispatchEvent(new Event("input",  { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+
+  const results = {
+    title:        setFieldValue(selectors.TITLE,        useCase.title),
+    objective:    setFieldValue(selectors.OBJECTIVE,    useCase.objective),
+    capabilities: setFieldValue(selectors.CAPABILITIES, useCase.capabilities),
+    impact:       setFieldValue(selectors.IMPACT,       useCase.impact),
+  };
+
+  const failed = Object.entries(results).filter(([, ok]) => !ok).map(([f]) => f);
+  return { success: failed.length === 0, failed };
+}
+
+async function selectUseCase(uc, cardEl) {
+  document.querySelectorAll(".uc-card").forEach(c => c.classList.remove("selected"));
+  cardEl.classList.add("selected");
+
+  setStatus("Injecting into form…", "loading");
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func:   pageInjectFn,
+      args:   [uc, FIELD_SELECTORS],
+    });
+
+    if (result?.result?.success) {
+      setStatus("Injected successfully.", "success");
+    } else {
+      const missed = result?.result?.failed?.join(", ") || "unknown fields";
+      setStatus(`Partial inject — could not find: ${missed}`, "error");
+    }
+  } catch (err) {
+    setStatus(`Injection failed: ${err.message}`, "error");
+  }
+}
+
+// ── generate use cases ────────────────────────────────────────────────────────
 
 async function generate() {
-  const content    = contentEl.value.trim();
-  const constraint = constraintEl.value.trim();
+  const content = contentEl.value.trim();
+  const remarks = remarksEl.value.trim();
 
   if (!content) {
-    setStatus("Content is empty — extract a page or switch to Manual mode.", "error");
+    setStatus("Content is required.", "error");
     return;
   }
 
   // Lock UI
-  btnGenerate.disabled = true;
+  btnGenerate.disabled    = true;
   btnGenerate.textContent = "Generating…";
+  ucListEl.hidden         = true;
   setStatus("Sending to backend…", "loading");
 
   try {
     const res = await fetch(BACKEND_URL, {
-      method: "POST",
+      method:  "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content, constraint: constraint || "default" }),
+      body:    JSON.stringify({ content, remarks }),
     });
 
     if (!res.ok) {
@@ -89,38 +116,16 @@ async function generate() {
       throw new Error(err.detail || "Unknown server error");
     }
 
-    // Determine filename from Content-Disposition header, fallback to content-type
-    let filename = "output.pptx";
-    const disposition = res.headers.get("Content-Disposition");
-    if (disposition) {
-      const match = disposition.match(/filename="?([^"]+)"?/);
-      if (match) filename = match[1];
-    } else {
-      const ct = res.headers.get("Content-Type") || "";
-      if (ct.includes("pdf")) filename = "output.pdf";
-    }
+    const data = await res.json();
+    renderCards(data.use_cases);
+    setStatus("Select a use case below to inject it.", "success");
 
-    // Convert response to blob and trigger browser download
-    const blob = await res.blob();
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement("a");
-    a.href     = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    setStatus(`Downloaded ${filename}`, "success");
   } catch (err) {
     setStatus(`Error: ${err.message}`, "error");
   } finally {
-    btnGenerate.disabled = false;
-    btnGenerate.textContent = "Generate";
+    btnGenerate.disabled    = false;
+    btnGenerate.textContent = "Generate Use Cases";
   }
 }
 
 btnGenerate.addEventListener("click", generate);
-
-// ── init ──────────────────────────────────────────────────────────────────────
-
-contentEl.readOnly = true;
-fetchPageText();

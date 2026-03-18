@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from agent import run_agent
+from use_case_agent import generate_use_cases
 
 app = FastAPI()
 
@@ -25,6 +26,11 @@ MEDIA_TYPES = {
 class GenerateRequest(BaseModel):
     content: str
     constraint: str
+
+
+class UseCaseRequest(BaseModel):
+    content: str
+    remarks: str = ""
 
 
 @app.get("/health")
@@ -49,3 +55,16 @@ def generate(req: GenerateRequest):
         filename=filename,
         background=None,
     )
+
+
+@app.post("/generate-usecases")
+def generate_usecases(req: UseCaseRequest):
+    if not req.content.strip():
+        raise HTTPException(status_code=422, detail="content must not be empty")
+
+    try:
+        use_cases = generate_use_cases(req.content, req.remarks)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    return {"use_cases": use_cases}
