@@ -147,9 +147,98 @@
 
     /* Field wrapper */
     .field { display: flex; flex-direction: column; }
+
+    /* Request Overview section */
+    .overview-section {
+      margin-bottom: 24px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 20px;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px 24px;
+    }
+    .overview-field-label {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .overview-field-value {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.5;
+    }
+    .overview-field-value a {
+      color: #1473e6;
+      text-decoration: none;
+    }
+    .overview-field-value a:hover { text-decoration: underline; }
+    .overview-field-wide {
+      grid-column: span 2;
+    }
   </style>
 </head>
 <body>
+
+  <!-- ── Request Overview ── -->
+  <div class="overview-section">
+    <div class="section-header" style="margin-bottom: 16px;">
+      <span class="chevron"></span>
+      Request Overview
+    </div>
+    <div class="overview-grid">
+
+      <div class="field">
+        <div class="overview-field-label">Requested Start Date</div>
+        <div class="overview-field-value">Jan 22, 2026</div>
+      </div>
+
+      <div class="field">
+        <div class="overview-field-label">What is the nature of this request</div>
+        <div class="overview-field-value">Technical</div>
+      </div>
+
+      <div class="field overview-field-wide">
+        <div class="overview-field-label">Customer Challenge/Risk</div>
+        <div class="overview-field-value">
+          I am raising this request as advised by Catherine Coppola on request:
+          <a href="#">https://experience.adobe.com/#/@wfadoberm/so:adoberm-Production/workfront/task/6909f369003937fdb70b62de1603ff46</a><br><br>
+          A team at Fidelity did not register to attended the New Email Editor webinar we scheduled back in December and would like to learn more about it.
+          To provide this recording my understanding is an accelerator is needed.
+          As well it looks like the recording expired for users who registered as another team at Fidelity who attended and was able to see the recording couple of weeks ago are not able to now.
+        </div>
+      </div>
+
+      <div class="field overview-field-wide">
+        <div class="overview-field-label">Customer Objectives, KPIs, Goals</div>
+        <div class="overview-field-value">Optimise marketing effectiveness and customer engagement</div>
+      </div>
+
+      <div class="field overview-field-wide">
+        <div class="overview-field-label">Engagement Ask</div>
+        <div class="overview-field-value">
+          A team at Fidelity did not register to attended the New Email Editor webinar we scheduled back in December and would like to learn more about it.
+          To provide this recording my understanding is an accelerator is needed.
+        </div>
+      </div>
+
+      <div class="field overview-field-wide">
+        <div class="overview-field-label">Internal Notes</div>
+        <div class="overview-field-value">
+          Please check updates section of
+          <a href="#">https://experience.adobe.com/#/@wfadoberm/so:adoberm-Production/workfront/task/6909f369003937fdb70b62de1603ff46</a>
+          for more details
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="overview-field-label">Is this work related to Admin Console</div>
+        <div class="overview-field-value">No</div>
+      </div>
+
+    </div>
+  </div>
 
   <!-- Section header -->
   <div class="section-header">

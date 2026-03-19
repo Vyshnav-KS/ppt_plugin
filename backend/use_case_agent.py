@@ -19,8 +19,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
+
+import settings
 
 
 # ── output schema ─────────────────────────────────────────────────────────────
@@ -28,62 +29,73 @@ from pydantic import BaseModel, Field
 class UseCase(BaseModel):
     title: str = Field(
         description=(
-            "Use case title in customer language. "
-            "Must be ≤50 characters. No internal jargon."
+            f"Use case title in customer language. "
+            f"Must be ≤{settings.TITLE_MAX_CHARS} characters. No internal jargon."
         )
     )
     objective: str = Field(
         description=(
-            "Why this use case matters to the customer. "
-            "Must be ≤200 characters."
+            f"Why this use case matters to the customer. "
+            f"Must be ≤{settings.OBJECTIVE_MAX_CHARS} characters."
         )
     )
     capabilities: str = Field(
         description=(
-            "Relevant Adobe capabilities that address this use case. "
-            "Must be ≤500 characters."
+            f"Relevant Adobe capabilities that address this use case. "
+            f"Must be ≤{settings.CAPABILITIES_MAX_CHARS} characters."
         )
     )
     impact: str = Field(
         description=(
-            "Measured impact or success criteria — how the customer knows it worked. "
-            "Must be ≤500 characters."
+            f"Measured impact or success criteria — how the customer knows it worked. "
+            f"Must be ≤{settings.IMPACT_MAX_CHARS} characters."
         )
     )
 
 
 class UseCaseList(BaseModel):
     use_cases: list[UseCase] = Field(
-        description="Exactly 5 use cases. No more, no less."
+        description=f"Exactly {settings.NUM_USE_CASES} use cases. No more, no less."
     )
 
 
-# ── prompt ────────────────────────────────────────────────────────────────────
+# ── LLM factory ───────────────────────────────────────────────────────────────
 
-SYSTEM_PROMPT = """You are an Adobe pre-sales consultant helping identify customer use cases.
-
-Given content (e.g. a customer challenge, meeting notes, or webpage text) and optional remarks,
-generate EXACTLY 5 use cases.
-
-Rules:
-- title        : ≤50 chars, plain customer language, no Adobe jargon
-- objective    : ≤200 chars, answers "Why?" from the customer's perspective
-- capabilities : ≤500 chars, specific Adobe product capabilities that help
-- impact       : ≤500 chars, measurable outcomes or success criteria
-
-Use the remarks to adjust tone, focus, or emphasis — they are additional context, not a theme.
-If remarks are empty, derive everything from the content alone."""
+def _build_llm():
+    provider = settings.LLM_PROVIDER.lower()
+    if provider == "groq":
+        from langchain_groq import ChatGroq
+        return ChatGroq(
+            model=settings.GROQ_MODEL,
+            api_key=os.environ["GROQ_API_KEY"],
+        )
+    elif provider == "openai":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(
+            model=settings.OPENAI_MODEL,
+            api_key=os.environ["OPENAI_API_KEY"],
+        )
+    else:
+        raise ValueError(
+            f"Unknown LLM_PROVIDER '{settings.LLM_PROVIDER}'. "
+            "Valid options: 'groq', 'openai'"
+        )
 
 
 def _build_chain():
-    llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
-        api_key=os.environ["GROQ_API_KEY"],
-    )
+    llm = _build_llm()
     structured_llm = llm.with_structured_output(UseCaseList)
 
+    system_prompt = settings.SYSTEM_PROMPT.format(
+        num_use_cases=settings.NUM_USE_CASES,
+        title_max=settings.TITLE_MAX_CHARS,
+        objective_max=settings.OBJECTIVE_MAX_CHARS,
+        capabilities_max=settings.CAPABILITIES_MAX_CHARS,
+        impact_max=settings.IMPACT_MAX_CHARS,
+    )
+
     prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
+        ("system", system_prompt),
         ("human", "Content:\n{content}\n\nRemarks:\n{remarks}"),
     ])
 
@@ -94,8 +106,7 @@ def _build_chain():
 
 def generate_use_cases(content: str, remarks: str = "") -> list[dict]:
     """
-    Returns a list of 5 dicts, each with keys:
-    title, objective, capabilities, impact
+    Returns a list of dicts, each with keys: title, objective, capabilities, impact
     """
     chain = _build_chain()
     result: UseCaseList = chain.invoke({
@@ -103,24 +114,26 @@ def generate_use_cases(content: str, remarks: str = "") -> list[dict]:
         "remarks": remarks or "None",
     })
 
-    # Enforce character limits as a safety net after LLM generation
     trimmed = []
     for uc in result.use_cases:
         trimmed.append({
-            "title":        uc.title[:50],
-            "objective":    uc.objective[:200],
-            "capabilities": uc.capabilities[:500],
-            "impact":       uc.impact[:500],
+            "title":        uc.title[:settings.TITLE_MAX_CHARS],
+            "objective":    uc.objective[:settings.OBJECTIVE_MAX_CHARS],
+            "capabilities": uc.capabilities[:settings.CAPABILITIES_MAX_CHARS],
+            "impact":       uc.impact[:settings.IMPACT_MAX_CHARS],
         })
 
-    return trimmed[:5]  # guarantee exactly 5
+    return trimmed[:settings.NUM_USE_CASES]
 
 
 # ── quick standalone test ─────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    if "GROQ_API_KEY" not in os.environ:
-        print("ERROR: set GROQ_API_KEY before running.")
+    provider = settings.LLM_PROVIDER.lower()
+    key_var  = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY"
+
+    if key_var not in os.environ:
+        print(f"ERROR: set {key_var} before running.")
         sys.exit(1)
 
     sample_content = (
@@ -134,7 +147,10 @@ if __name__ == "__main__":
     )
     sample_remarks = "Focus on email marketing and content personalisation"
 
+    print(f"Provider : {settings.LLM_PROVIDER}")
+    print(f"Model    : {settings.GROQ_MODEL if provider == 'groq' else settings.OPENAI_MODEL}")
     print("Generating use cases...\n")
+
     use_cases = generate_use_cases(sample_content, sample_remarks)
 
     for i, uc in enumerate(use_cases, 1):

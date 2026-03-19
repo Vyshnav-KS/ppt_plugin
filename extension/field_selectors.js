@@ -18,6 +18,14 @@
  */
 
 const FIELD_SELECTORS = {
+  // ── Page content extraction ──────────────────────────────────────────────
+  // Root element whose text content is sent to the backend as "content".
+  // If this selector matches nothing, the extension falls back to full page text.
+  // Example: "#main-content", ".request-section", "body"
+  CONTENT_ROOT: "body",
+
+  // ── Injection targets ────────────────────────────────────────────────────
+
   // Use Case Title/Shorthand input (≤50 chars)
   TITLE: "#usecase-title-input",
 
