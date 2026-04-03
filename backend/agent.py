@@ -79,6 +79,7 @@ def _build_chain():
         ("human", "Content:\n{content}\n\nConstraint:\n{constraint}"),
     ])
 
+    # prompt is passed to llm here 
     return prompt | structured_llm
 
 
@@ -91,6 +92,7 @@ def run_agent(content: str, constraint: str) -> str:
     chain = _build_chain()
     plan: GenerationPlan = chain.invoke({"content": content, "constraint": constraint})
 
+    # model_dump -> converting pydantic obj to dict
     slides_dicts = [s.model_dump() for s in plan.slides]
 
     if plan.format == "pdf":
